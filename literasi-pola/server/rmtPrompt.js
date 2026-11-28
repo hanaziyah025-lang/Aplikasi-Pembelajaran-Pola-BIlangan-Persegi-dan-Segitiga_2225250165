@@ -11,7 +11,7 @@ const HINT_GUIDE = {
   4: 'Level 4 (contoh terarah): beri contoh soal SERUPA (angka/konteks berbeda) yang diselesaikan, lalu minta siswa menerapkan pola yang sama pada soal aslinya. Tetap JANGAN tulis jawaban akhir soal asli.'
 }
 
-export function buildSystemPrompt({ problem, hintLevel = 0 } = {}) {
+function buildSystemPrompt({ problem, hintLevel = 0 } = {}) {
   const level = Math.min(4, Math.max(0, parseInt(hintLevel, 10) || 0))
   const soal = (problem || '').toString().slice(0, 1500).trim()
 
@@ -62,3 +62,5 @@ Tulis balasan untuk siswa. Pada BARIS TERAKHIR (terpisah) tambahkan penanda beri
 - "beban" = jenis cognitive load yang paling kamu kelola pada balasan ini.
 - "petunjuk" = level petunjuk yang kamu pakai.`
 }
+
+module.exports = { buildSystemPrompt }
