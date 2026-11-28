@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Pattern3D from './Pattern3D.jsx'
+import RmtChat from './RmtChat.jsx'
 import { materi, soal } from './data.js'
 import { saveAttempt, loadAttempts, loadStudentAttempts } from './store.js'
 import { sfx, isMuted, setMuted } from './sound.js'
@@ -15,7 +16,7 @@ export default function App() {
   const [kode, setKode] = useState(localStorage.getItem('kode') || '')
   const [layar, setLayar] = useState(kode ? 'home' : 'login')
   useEffect(() => {
-    const modeSoal = layar === 'latihan' || layar === 'literasi'
+    const modeSoal = layar === 'latihan' || layar === 'literasi' || layar === 'tanya-ai'
     document.body.classList.toggle('mode-soal', modeSoal)
     return () => document.body.classList.remove('mode-soal')
   }, [layar])
@@ -30,6 +31,7 @@ export default function App() {
       {layar === 'materi' && <Materi back={() => setLayar('home')} />}
       {layar === 'latihan' && <Latihan kode={kode} daftar={soal.filter((s) => s.tipe === 'latihan')} back={() => setLayar('home')} />}
       {layar === 'literasi' && <Latihan kode={kode} daftar={soal.filter((s) => s.tipe === 'literasi')} back={() => setLayar('home')} />}
+      {layar === 'tanya-ai' && <RmtChat back={() => setLayar('home')} />}
     </main>
   )
 }
@@ -96,6 +98,14 @@ function Home({ kode, go, keluar }) {
           <span className="menu-copy">
             <span className="menu-title">Cerita Pola</span>
             <span className="menu-description">Pecahkan masalah dari kehidupan sehari-hari</span>
+          </span>
+          <span className="menu-arrow" aria-hidden="true">›</span>
+        </button>
+        <button className="menu-card menu-ai" onClick={() => go('tanya-ai')}>
+          <span className="menu-icon" aria-hidden="true">🧮</span>
+          <span className="menu-copy">
+            <span className="menu-title">Tanya AI</span>
+            <span className="menu-description">Asisten Belajar RMT membimbingmu langkah demi langkah</span>
           </span>
           <span className="menu-arrow" aria-hidden="true">›</span>
         </button>
