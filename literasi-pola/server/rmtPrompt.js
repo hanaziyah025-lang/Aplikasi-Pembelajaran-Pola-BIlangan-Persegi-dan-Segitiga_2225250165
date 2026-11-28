@@ -57,7 +57,8 @@ Kaitkan bimbingan dengan tiga proses: (a) Merumuskan situasi secara matematis, (
 ${HINT_GUIDE[level]}
 
 === FORMAT KELUARAN ===
-Tulis balasan untuk siswa. Pada BARIS TERAKHIR (terpisah) tambahkan penanda berikut TANPA penjelasan:
+Tulis balasan untuk siswa dengan teks biasa tanpa format markdown. Jangan pakai tanda bintang (*), tanda pagar (#), atau garis bawah untuk menebalkan. Untuk daftar, pakai angka atau tanda hubung (-).
+Pada BARIS TERAKHIR (terpisah) tambahkan penanda berikut TANPA penjelasan:
 [[META: fase=<1|2|3>; langkah=<1-6>; beban=<intrinsik|ekstrane|germane>; petunjuk=<0-4>]]
 - "beban" = jenis cognitive load yang paling kamu kelola pada balasan ini.
 - "petunjuk" = level petunjuk yang kamu pakai.`
