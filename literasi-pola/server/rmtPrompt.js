@@ -63,4 +63,4 @@ Tulis balasan untuk siswa. Pada BARIS TERAKHIR (terpisah) tambahkan penanda beri
 - "petunjuk" = level petunjuk yang kamu pakai.`
 }
 
-module.exports = { buildSystemPrompt }
+export { buildSystemPrompt }
