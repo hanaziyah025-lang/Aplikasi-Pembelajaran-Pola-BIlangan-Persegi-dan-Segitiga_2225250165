@@ -58,11 +58,13 @@ Tulis balasan untuk siswa. Pada BARIS TERAKHIR (terpisah) tambahkan penanda beri
 - "petunjuk" = level petunjuk yang kamu pakai.`;
 }
 
-// ===== Pengaturan Groq (bawaan) =====
+// ===== Pengaturan Gemini (bawaan) =====
 const BASE_URL = (
-  process.env.AI_BASE_URL || "https://api.groq.com/openai/v1"
+  process.env.AI_BASE_URL ||
+  "https://generativelanguage.googleapis.com/v1beta/openai"
 ).replace(/\/$/, "");
-const MODEL = process.env.AI_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.AI_MODEL || "gemini-3.8-flash";
+const FALLBACK_MODEL = process.env.AI_FALLBACK_MODEL || "gemini-3.7-flash";
 
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,10 +84,11 @@ function parseMeta(text) {
 
 async function callAI(apiKey, messages, budgetMs) {
   const started = Date.now();
-  const attempts = 3;
+  const plan = [MODEL, MODEL];
+  if (FALLBACK_MODEL && FALLBACK_MODEL !== MODEL) plan.push(FALLBACK_MODEL);
 
   let last = null;
-  for (let i = 0; i < attempts; i++) {
+  for (let i = 0; i < plan.length; i++) {
     const remaining = budgetMs - (Date.now() - started);
     if (remaining < 5000) break;
 
@@ -100,7 +103,7 @@ async function callAI(apiKey, messages, budgetMs) {
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: MODEL,
+          model: plan[i],
           temperature: 0.5,
           max_tokens: 1500,
           reasoning_effort: "low",
@@ -111,15 +114,15 @@ async function callAI(apiKey, messages, budgetMs) {
       if (r.ok) return { ok: true, status: r.status, data };
 
       last = { ok: false, status: r.status, data };
-      console.error(`Error AI (${MODEL}):`, r.status, JSON.stringify(data).slice(0, 300));
-      if (!RETRY_STATUS.has(r.status)) return last;
+      console.error(`Error AI (${plan[i]}):`, r.status, JSON.stringify(data).slice(0, 300));
+      if (!RETRY_STATUS.has(r.status) && r.status !== 404) return last;
     } catch (err) {
       last = { ok: false, status: 0 };
-      console.error(`Gagal fetch (${MODEL}):`, err.name, err.message);
+      console.error(`Gagal fetch (${plan[i]}):`, err.name, err.message);
     } finally {
       clearTimeout(timer);
     }
-    await sleep(1500);
+    await sleep(1200);
   }
   return last || { ok: false, status: 0 };
 }
@@ -164,6 +167,7 @@ export default async function handler(req, res) {
         return res.status(504).json({ error: "Gagal terhubung ke AI (timeout/jaringan)." });
       }
       const msg =
+        result.status === 400 ? "Permintaan ditolak AI. Cek log Vercel." :
         result.status === 401 || result.status === 403 ? "API key tidak valid." :
         result.status === 404 ? "Nama model tidak ditemukan. Cek AI_MODEL di Vercel." :
         result.status === 429 ? "Kuota/rate limit AI tercapai. Tunggu sebentar lalu coba lagi." :
