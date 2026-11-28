@@ -105,6 +105,7 @@ async function callAI(apiKey, messages, budgetMs) {
           model: plan[i],
           temperature: 0.5,
           max_tokens: 2000,
+          reasoning_effort: "low",
           messages,
         }),
       });
