@@ -29,16 +29,23 @@ export default function RmtChat({ back }) {
   const [started, setStarted] = useState(false)
   const chatEndRef = useRef(null)
 
-  const send = async (text, selectedProblem = problem, level = hintLevel) => {
+  const send = async (text, selectedProblem = problem, level = hintLevel, displayText = text) => {
     const content = text.trim()
-    if (!content || busy) return
+    const displayedContent = displayText.trim()
+    if (!content || !displayedContent || busy) return
 
     setBusy(true)
     setError('')
-    const userMessage = { role: 'user', content }
-    const history = [...messages, userMessage]
+    const userMessage = { role: 'user', content: displayedContent, apiContent: content }
+    const history = [
+      ...messages.map((message) => ({
+        role: message.role,
+        content: message.apiContent || message.content,
+      })),
+      { role: 'user', content },
+    ]
     setMessages((current) => [...current, userMessage, { role: 'assistant', content: 'Asisten sedang berpikir…', pending: true }])
-    setLog((current) => [...current, { time: new Date().toISOString(), role: 'user', content, hintLevel: level }])
+    setLog((current) => [...current, { time: new Date().toISOString(), role: 'user', content: displayedContent, hintLevel: level }])
 
     try {
       const response = await fetch('/api/chat', {
@@ -80,7 +87,7 @@ export default function RmtChat({ back }) {
     setProblem(text)
     setStarted(true)
     setHintLevel(0)
-    send(START_MESSAGE, text, 0)
+    send(START_MESSAGE, text, 0, text)
   }
 
   const sendDraft = () => {
